@@ -8,7 +8,7 @@ export default function TestYourselfPage() {
       <h1 className="text-display">Test Yourself</h1>
       <p className={`text-body ${styles.description}`}>
         Use interactive activities to put your knowledge of clean architecture to the test. <br/>
-        Choose from different activity types to test what your really stuck on.
+        Choose from different activity types to test what you're really stuck on.
       </p>
       <section className={styles.typeBadges}>
         <TypeBadge type="DRAG AND DROP" />

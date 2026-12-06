@@ -1,6 +1,22 @@
 .node {
   cursor: pointer;
   --node-text: white;
+  transition: opacity 0.2s ease;
+}
+
+.node:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--color-brand-blue);
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
+/* Used by the walkthrough to fade out components that are not part of the current step. */
+.dimmed {
+  opacity: 0.28;
 }
 
 .interfaceAdapters {

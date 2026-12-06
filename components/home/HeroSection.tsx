@@ -13,7 +13,7 @@ export default function HeroSection() {
                 Learn <span className={styles.headlineAccent}>Clean Architecture</span>
             </h1>
             <p className={`${styles.subtitle} text-body`}>
-                Two Interactive ways to learn clean architecture
+                Three interactive ways to learn Clean Architecture
             </p>
 
             <div className={styles.statsRow}>

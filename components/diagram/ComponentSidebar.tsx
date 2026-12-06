@@ -1,4 +1,6 @@
+import Link from 'next/link'
 import { CA_COMPONENTS, CA_LAYERS } from '@/lib/ca-data'
+import { findStepForComponent } from '@/lib/walkthrough-data'
 import type { LayerId } from '@/lib/ca-data'
 import DependencyCard from './DependencyCard'
 import styles from './ComponentSidebar.module.css'
@@ -31,6 +33,7 @@ export default function ComponentSidebar({ selectedId }: ComponentSidebarProps) 
 
   const layerColor = layer.colorHex
   const layerBg = LAYER_COLOR_LIGHT[component.layer]
+  const walkthroughStep = findStepForComponent(component.id)
 
   return (
     <aside className={styles.sidebar} style={{ backgroundColor: layerBg, '--layer-color': layerColor } as React.CSSProperties}>
@@ -44,6 +47,11 @@ export default function ComponentSidebar({ selectedId }: ComponentSidebarProps) 
       <div className={styles.useSection}>
         <span className={styles.useLabel}>use</span>
         <p className={styles.useDescription}>{component.description}</p>
+        {walkthroughStep !== -1 && (
+          <Link href={`/walkthrough?step=${walkthroughStep + 1}`} className={styles.walkthroughLink}>
+            See it in action in the walkthrough <span aria-hidden>›</span>
+          </Link>
+        )}
       </div>
 
       {(component.dependsOn.length > 0 || component.implements.length > 0) && (

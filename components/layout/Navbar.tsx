@@ -11,6 +11,7 @@ export const NAV_BAR_HEIGHT = 64
 const NAV_ITEMS = [
   { href: '/', label: 'Home', exact: true as const },
   { href: '/diagram', label: 'Diagram', matchDiagram: true as const },
+  { href: '/walkthrough', label: 'Walkthrough' },
   { href: '/testyourself', label: 'Test Yourself' },
   { href: '/testyourrepo', label: 'Test Your Repository' },
 ] as const

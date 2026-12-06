@@ -49,6 +49,7 @@
 }
 
 .body {
+  flex: 1;
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
@@ -78,7 +79,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  margin-top: var(--space-1);
+  /* Push the call to action to the bottom so it lines up across cards */
+  margin-top: auto;
+  padding-top: var(--space-1);
 }
 
 .cta:hover { opacity: 0.75; }

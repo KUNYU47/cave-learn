@@ -107,7 +107,7 @@ export const CA_COMPONENTS: CAComponent[] = [
     name: 'Controller',
     layer: 'interface-adapters',
     description:
-      'Converts raw user input into usable pieces of data in the format described by the Input ​​Data, then invokes the Use Case Interactor to actually carry out the user request.',
+      'Converts raw user input into usable pieces of data in the format described by the Input Data, then invokes the Use Case Interactor to actually carry out the user request.',
     dependsOn: [
       { id: 'input-data', reason: ' Creates and populates an input data object to pass to the Use Case Interactor.' },
       { id: 'input-boundary', reason: ' Calls its methods to trigger use case logic.' },
@@ -121,7 +121,7 @@ export const CA_COMPONENTS: CAComponent[] = [
     description:
       'The presenter class receives information (from the Use Case Interactor using the Output Data Object) and puts readable strings and values into the ViewModel to be displayed in the View.',
     dependsOn: [
-      { id: 'output-data', reason: 'Receives the Output Data object produced by the Use Case Inand reads its values.' },
+      { id: 'output-data', reason: 'Receives the Output Data object produced by the Use Case Interactor and reads its values.' },
       { id: 'view-model', reason: 'Updates the ViewModel with formatted strings and values to be displayed.' },
     ],
     implements: [
@@ -133,7 +133,7 @@ export const CA_COMPONENTS: CAComponent[] = [
     name: 'View Model',
     layer: 'interface-adapters',
     description:
-      'Information that the view will display. Any piece of information displayed by the view isbe stored in the view model.',
+      'Information that the view will display. Any piece of information displayed by the view is stored in the view model.',
     dependsOn: [],
     implements: [],
   },
@@ -142,7 +142,7 @@ export const CA_COMPONENTS: CAComponent[] = [
     name: 'Use Case Interactor',
     layer: 'application-business-rules',
     description:
-      'Contains the main logic for executing a specific use case. Provides the Input Boundary to specify how to invoke the Use Case Interactor, the InputData to specify the information it needs, the Data Access Interface to specify the persistence API it relies on, the OutputData to specify which method it will call when it is done, and the OutputData to specify the information it is sending back to the user.',
+      'Contains the main logic for executing a specific use case. Provides the Input Boundary to specify how to invoke the Use Case Interactor, the InputData to specify the information it needs, the Data Access Interface to specify the persistence API it relies on, the Output Boundary to specify which method it will call when it is done, and the Output Data to specify the information it is sending back to the user.',
     dependsOn: [
       { id: 'input-data', reason: 'Uses the Input Data to execute the use case.' },
       { id: 'output-boundary', reason: 'Calls methods in this class to push results to the Presenter.' },
@@ -168,7 +168,7 @@ export const CA_COMPONENTS: CAComponent[] = [
     name: 'Input Data',
     layer: 'application-business-rules',
     description:
-      'Object created by Controller that is passed to the Use Case Interactor and is in the most optimal format for the interactor. ',
+      'Object created by Controller that is passed to the Use Case Interactor and is in the most optimal format for the interactor.',
     dependsOn: [],
     implements: [],
   },
@@ -204,7 +204,7 @@ export const CA_COMPONENTS: CAComponent[] = [
     name: 'Entities',
     layer: 'enterprise-business-rules',
     description:
-      'A class that stores information about the building blocks of your program. An example is a car rental app might have classes to represent individual cars (for example, a Car class) and individual renters (a Renter class)',
+      'A class that stores information about the building blocks of your program. An example is a car rental app might have classes to represent individual cars (for example, a Car class) and individual renters (a Renter class).',
     dependsOn: [],
     implements: [],
   },

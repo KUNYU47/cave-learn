@@ -18,9 +18,14 @@ interface ManhattanArrowProps {
   path: PathSegment[];
   type: 'dependency' | 'implements'
   rotation: 0 | 90 | 180 | 270; 
+  /** 'active' draws the arrow thicker and in blue, 'dimmed' fades it out. */
+  emphasis?: 'active' | 'dimmed';
 }
 
-export default function ManhattanArrow({ start, path, type, rotation }: ManhattanArrowProps) {
+const ACTIVE_COLOR = 'var(--color-brand-blue)'
+
+export default function ManhattanArrow({ start, path, type, rotation, emphasis }: ManhattanArrowProps) {
+  const color = emphasis === 'active' ? ACTIVE_COLOR : 'black'
   let x = start.x;
   let y = start.y;
   let d = '';
@@ -71,15 +76,17 @@ export default function ManhattanArrow({ start, path, type, rotation }: Manhatta
         position: 'absolute',
         top: 0,
         left: 0,
-        zIndex: 9999,
+        zIndex: emphasis === 'active' ? 10000 : 9999,
         pointerEvents: 'none',
+        opacity: emphasis === 'dimmed' ? 0.15 : 1,
+        transition: 'opacity 0.2s ease',
         border: '1px solid transparent', // for debugging
       }}
     >
       <path
         d={d}
-        stroke="black"
-        strokeWidth={2}
+        stroke={color}
+        strokeWidth={emphasis === 'active' ? 3 : 2}
         fill="none"
       />
       <foreignObject
@@ -93,7 +100,7 @@ export default function ManhattanArrow({ start, path, type, rotation }: Manhatta
             style={{
               width: '20px',
               height: '20px',
-              color: 'black',
+              color,
               transform: `rotate(${rotation}deg)`,
             }}
           />
@@ -102,7 +109,7 @@ export default function ManhattanArrow({ start, path, type, rotation }: Manhatta
             style={{
               width: '20px',
               height: '20px',
-              color: 'black',
+              color,
               transform: `rotate(${rotation}deg)`,
             }}
           />
@@ -110,4 +117,4 @@ export default function ManhattanArrow({ start, path, type, rotation }: Manhatta
       </foreignObject>
     </svg> 
   )
-}
+}

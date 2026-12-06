@@ -9,6 +9,15 @@ import ManhattanArrow from './ManhattanArrow'
 interface CADiagramProps {
   selectedId: string | null
   onSelect: (id: string | null) => void
+  /**
+   * Optional guided mode (used by the walkthrough). When set, these
+   * components are highlighted and every other component is dimmed.
+   */
+  activeIds?: ReadonlySet<string>
+  /** Optional guided mode: arrow ids (`source->target`) to highlight. Others are dimmed. */
+  activeArrowIds?: ReadonlySet<string>
+  /** Optional accessible name for each node, keyed by component id. */
+  nodeLabels?: Record<string, string>
 }
 
 // Diagram canvas dimensions — must match the SVG viewBox
@@ -37,40 +46,42 @@ const NODE_H = 33
 const PAD = 8
 
 // Arrows derived from CA_COMPONENTS connections — each path ends at the arrowhead
-const ARROWS = [
+// Each arrow's id is `<source>-><target>` (component ids from ca-data).
+export const ARROWS = [
   // view → view-model (depends)
-  { start: { x: 160, y: 466 }, path: [{ direction: 'up' as const, length: 100 }], type: 'dependency' as const, rotation: 270 as const },
+  { id: 'view->view-model', start: { x: 160, y: 466 }, path: [{ direction: 'up' as const, length: 100 }], type: 'dependency' as const, rotation: 270 as const },
   // view → controller (depends, goes left side of green region)
-  { start: { x: 71, y: 485 }, path: [{ direction: 'left' as const, length: 19 },{ direction: 'up' as const, length: 382 }, { direction: 'right' as const, length: 13}], type: 'dependency' as const, rotation: 0 as const },
+  { id: 'view->controller', start: { x: 71, y: 485 }, path: [{ direction: 'left' as const, length: 19 },{ direction: 'up' as const, length: 382 }, { direction: 'right' as const, length: 13}], type: 'dependency' as const, rotation: 0 as const },
   // controller → input-data (depends)
-  { start: { x: 160, y: 85 }, path: [{ direction: 'up' as const, length: 10 }, { direction: 'right' as const, length: 154 }], type: 'dependency' as const, rotation: 0 as const },
+  { id: 'controller->input-data', start: { x: 160, y: 85 }, path: [{ direction: 'up' as const, length: 10 }, { direction: 'right' as const, length: 154 }], type: 'dependency' as const, rotation: 0 as const },
   // controller → input-boundary (depends)
-  { start: { x: 160, y: 120 }, path: [{ direction: 'down' as const, length: 23 }, { direction: 'right' as const, length: 154}], type: 'dependency' as const, rotation: 0 as const },
+  { id: 'controller->input-boundary', start: { x: 160, y: 120 }, path: [{ direction: 'down' as const, length: 23 }, { direction: 'right' as const, length: 154}], type: 'dependency' as const, rotation: 0 as const },
   // presenter → view-model (depends)
-  { start: { x: 160, y: 233 }, path: [{ direction: 'down' as const, length: 85 }], type: 'dependency' as const, rotation: 90 as const },
+  { id: 'presenter->view-model', start: { x: 160, y: 233 }, path: [{ direction: 'down' as const, length: 85 }], type: 'dependency' as const, rotation: 90 as const },
   // presenter → output-data (depends)
-  { start: { x: 160, y: 300 }, path: [{ direction: 'right' as const, length: 28 }, { direction: 'right' as const, length: 126 }], type: 'dependency' as const, rotation: 0 as const },
+  { id: 'presenter->output-data', start: { x: 160, y: 300 }, path: [{ direction: 'right' as const, length: 28 }, { direction: 'right' as const, length: 126 }], type: 'dependency' as const, rotation: 0 as const },
   // presenter → output-boundary (implements)
-  { start: { x: 246, y: 217 }, path: [{ direction: 'right' as const, length: 31 }, { direction: 'down' as const, length: 3 }, { direction: 'right' as const, length: 40}], type: 'implements' as const, rotation: 0 as const },
+  { id: 'presenter->output-boundary', start: { x: 246, y: 217 }, path: [{ direction: 'right' as const, length: 31 }, { direction: 'down' as const, length: 3 }, { direction: 'right' as const, length: 40}], type: 'implements' as const, rotation: 0 as const },
   // use-case-interactor → input-boundary (implements)
-  { start: { x: 600, y: 144 }, path: [{ direction: 'left' as const, length: 97 }], type: 'implements' as const, rotation: 180 as const },
+  { id: 'use-case-interactor->input-boundary', start: { x: 600, y: 144 }, path: [{ direction: 'left' as const, length: 97 }], type: 'implements' as const, rotation: 180 as const },
   // use-case-interactor → output-boundary (depends)
-  { start: { x: 600, y: 198 }, path: [{ direction: 'down' as const, length: 25 }, { direction: 'left' as const, length: 97 }], type: 'dependency' as const, rotation: 180 as const },
+  { id: 'use-case-interactor->output-boundary', start: { x: 600, y: 198 }, path: [{ direction: 'down' as const, length: 25 }, { direction: 'left' as const, length: 97 }], type: 'dependency' as const, rotation: 180 as const },
   // use-case-interactor → input-data (depends, goes through top)
-  { start: { x: 600, y: 162 }, path: [{ direction: 'up' as const, length: 87 }, { direction: 'left' as const, length: 98 }], type: 'dependency' as const, rotation: 180 as const },
+  { id: 'use-case-interactor->input-data', start: { x: 600, y: 162 }, path: [{ direction: 'up' as const, length: 87 }, { direction: 'left' as const, length: 98 }], type: 'dependency' as const, rotation: 180 as const },
   // use-case-interactor → output-data (depends, goes through bottom)
-  { start: { x: 600, y: 198 }, path: [{ direction: 'down' as const, length: 105 }, { direction: 'left' as const, length: 98}], type: 'dependency' as const, rotation: 180 as const },
+  { id: 'use-case-interactor->output-data', start: { x: 600, y: 198 }, path: [{ direction: 'down' as const, length: 105 }, { direction: 'left' as const, length: 98}], type: 'dependency' as const, rotation: 180 as const },
   // use-case-interactor → entities (depends)
-  { start: { x: 677, y: 180 }, path: [{ direction: 'right' as const, length: 165 }, { direction: 'up' as const, length: 52}], type: 'dependency' as const, rotation: 270 as const },
+  { id: 'use-case-interactor->entities', start: { x: 677, y: 180 }, path: [{ direction: 'right' as const, length: 165 }, { direction: 'up' as const, length: 52}], type: 'dependency' as const, rotation: 270 as const },
   // use-case-interactor → data-access-interface (depends)
-  { start: { x: 600, y: 255 }, path: [{ direction: 'right' as const, length: 250 }, { direction: 'down' as const, length: 35 }], type: 'dependency' as const, rotation: 90 as const },
+  { id: 'use-case-interactor->data-access-interface', start: { x: 600, y: 255 }, path: [{ direction: 'right' as const, length: 250 }, { direction: 'down' as const, length: 35 }], type: 'dependency' as const, rotation: 90 as const },
   // data-access → database (depends)
-  { start: { x: 699, y: 482 }, path: [{ direction: 'right' as const, length: 57 }], type: 'dependency' as const, rotation: 0 as const },
+  { id: 'data-access->database', start: { x: 699, y: 482 }, path: [{ direction: 'right' as const, length: 57 }], type: 'dependency' as const, rotation: 0 as const },
   // data-access → data-access-interface (implements)
-  { start: { x: 600, y: 464 }, path: [{direction: 'up' as const, length: 12 }, { direction: 'right' as const, length: 250 }, { direction: 'up' as const, length: 116 }], type: 'implements' as const, rotation: 270 as const },
+  { id: 'data-access->data-access-interface', start: { x: 600, y: 464 }, path: [{direction: 'up' as const, length: 12 }, { direction: 'right' as const, length: 250 }, { direction: 'up' as const, length: 116 }], type: 'implements' as const, rotation: 270 as const },
 ]
 
-export default function CADiagram({ selectedId, onSelect }: CADiagramProps) {
+export default function CADiagram({ selectedId, onSelect, activeIds, activeArrowIds, nodeLabels }: CADiagramProps) {
+  const isGuided = activeIds !== undefined || activeArrowIds !== undefined
   const containerRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
 
@@ -118,8 +129,12 @@ export default function CADiagram({ selectedId, onSelect }: CADiagramProps) {
             }}>{label}</span>
           ))}
 
-          {ARROWS.map((arrow, i) => (
-            <ManhattanArrow key={i} {...arrow} />
+          {ARROWS.map(({ id, ...arrow }) => (
+            <ManhattanArrow
+              key={id}
+              {...arrow}
+              emphasis={isGuided ? (activeArrowIds?.has(id) ? 'active' : 'dimmed') : undefined}
+            />
           ))}
 
           {Object.entries(POSITIONS).map(([id, { x, y }]) => {
@@ -136,7 +151,9 @@ export default function CADiagram({ selectedId, onSelect }: CADiagramProps) {
               >
                 <DiagramNode
                   label={component!.name}
-                  isSelected={selectedId === id}
+                  isSelected={isGuided ? activeIds?.has(id) ?? false : selectedId === id}
+                  isDimmed={isGuided && !activeIds?.has(id)}
+                  ariaLabel={nodeLabels?.[id]}
                   onClick={() => onSelect(selectedId === id ? null : id)}
                 />
               </div>

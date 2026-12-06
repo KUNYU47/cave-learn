@@ -6,8 +6,9 @@ Interactive frontend for learning Clean Architecture — part of the CAVE (CA Vi
 
 | Route | Description |
 |---|---|
-| `/` | Home page — hero + two step cards |
+| `/` | Home page — hero + three step cards |
 | `/diagram` | Interactive Clean Architecture diagram with component sidebar |
+| `/walkthrough` | Step-by-step walkthrough of one request travelling through the CA diagram (CA cycle, log in and bank transfer examples; the log in example shows the Java code for every step) |
 | `/exercise` | Drag-and-drop exercise: place components into their correct layers |
 
 ## Tech stack
@@ -43,6 +44,7 @@ Once the dev server is running, open your browser to the URL for the page you ar
 |---|---|
 | Home | http://localhost:3000 |
 | Diagram | http://localhost:3000/diagram |
+| Walkthrough | http://localhost:3000/walkthrough |
 | Exercise | http://localhost:3000/exercise |
 
 ## DEV 
@@ -57,6 +59,7 @@ app/
   layout.tsx           ← root layout, loads fonts, renders Navbar
   page.tsx             ← home page (/)
   diagram/page.tsx     ← diagram page (/diagram)
+  walkthrough/page.tsx ← step-by-step walkthrough page (/walkthrough)
   exercise/page.tsx    ← exercise page (/exercise)
 
 components/
@@ -66,6 +69,9 @@ components/
   diagram/CADiagram.tsx                                                       ← interactive CA diagram canvas
   diagram/DiagramLegend.tsx                                                   ← legend below the diagram
   diagram/ComponentSidebar.tsx                                                ← right panel showing clicked component info
+  walkthrough/WalkthroughSidebar.tsx                                          ← right panel explaining the current walkthrough step
+  walkthrough/WalkthroughControls.tsx                                         ← previous / play / next controls for the walkthrough
+  walkthrough/CodePanel.tsx                                                   ← file tree + code viewer for walkthrough examples that have code
   exercise/ExerciseBoard.tsx                                                  ← drag-and-drop diagram board
   exercise/ComponentPieces/ComponentPieces.tsx                                ← draggable chip pieces panel
   exercise/ComponentPiecesDroppableArea/ComponentPiecesDroppableArea.tsx      ← droppable area for chip pieces
@@ -75,4 +81,6 @@ components/
 
 lib/
   ca-data.ts           ← all CA layers + component data (import from here, never hardcode)
+  walkthrough-data.ts  ← walkthrough steps and examples (CA cycle, log in, bank transfer)
+  walkthrough-code/    ← example source code shown on the walkthrough page (login.ts)
 ```

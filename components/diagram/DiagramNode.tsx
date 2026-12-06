@@ -4,6 +4,10 @@ interface DiagramNodeProps {
   label: string;
   isSelected: boolean;
   onClick: () => void;
+  /** Fades the node out, e.g. when it is not part of the current walkthrough step. */
+  isDimmed?: boolean;
+  /** Accessible name, e.g. "Controller". Defaults to the label. */
+  ariaLabel?: string;
 }
 
 enum NodeCategory {
@@ -53,6 +57,8 @@ export const DiagramNode = ({
   label,
   isSelected,
   onClick,
+  isDimmed = false,
+  ariaLabel,
 }: DiagramNodeProps) => {
   const category = titleToCategory[label.toLowerCase()];
   if (!category) throw new Error(`DiagramNode: unknown label: "${label}"`);
@@ -62,7 +68,18 @@ export const DiagramNode = ({
       width={NODE_WIDTH + SHADOW_PADDING * 2}
       height={NODE_HEIGHT + SHADOW_PADDING * 2}
       onClick={onClick}
-      className={`${styles.node} ${categoryToClassName[category]} ${categoryToSelectedClassName[category]}`}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={ariaLabel ?? label}
+      aria-pressed={isSelected}
+      data-dimmed={isDimmed || undefined}
+      className={`${styles.node} ${categoryToClassName[category]} ${categoryToSelectedClassName[category]} ${isDimmed ? styles.dimmed : ""}`}
     >
       <rect
         x={SHADOW_PADDING}

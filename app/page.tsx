@@ -10,11 +10,12 @@
 //     <HeroSection />       ← headline, subtitle, stats chips
 //     <section>             ← side-by-side cards grid
 //       <StepCard step 1 /> ← "Explore the diagram" card
-//       <StepCard step 2 /> ← "Test yourself" card
+//       <StepCard step 2 /> ← "Follow a request" walkthrough card
+//       <StepCard step 3 /> ← "Test yourself" card
 //     </section>
 //   </main>
 //
-// The two StepCards sit in a two-column grid on desktop,
+// The StepCards sit in a three-column grid on desktop,
 // stacked single-column on mobile.
 //
 // WHAT TO DO:
@@ -43,6 +44,15 @@ export default function HomePage() {
                 description="Tap any component to learn what it does, what it depends on, and how it talks to the rest of the system."
                 ctaLabel="Start exploring"
                 ctaHref="/diagram"
+              />
+              <StepCard
+                variant="walkthrough"
+                illustrationSrc="/illustration-walkthrough.svg"
+                illustrationAlt="Follow a request step by step"
+                title="Follow a request"
+                description="Watch one user interaction travel through every layer of the diagram, one step at a time."
+                ctaLabel="Start the walkthrough"
+                ctaHref="/walkthrough"
               />
               <StepCard
                 variant="test"

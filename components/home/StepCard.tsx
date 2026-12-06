@@ -3,7 +3,7 @@ import { asset } from '@/lib/asset'
 import styles from './StepCard.module.css'
 
 interface StepCardProps {
-  variant: 'learn' | 'test'
+  variant: 'learn' | 'walkthrough' | 'test'
   illustrationSrc: string
   illustrationAlt: string
   title: string
@@ -18,6 +18,12 @@ const VARIANTS = {
     badgeBg: '#EBF4FC',
     badgeColor: '#207FD4',
     ctaColor: 'var(--color-brand-blue)',
+  },
+  walkthrough: {
+    badge: 'WALKTHROUGH',
+    badgeBg: '#ECF7F0',
+    badgeColor: '#2E8A47',
+    ctaColor: '#2E8A47',
   },
   test: {
     badge: 'TEST',
