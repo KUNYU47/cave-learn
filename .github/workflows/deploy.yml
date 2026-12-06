@@ -24,9 +24,16 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # GitHub Pages is static: drop the server-only parts of "Test Your Repository"
+      # (API proxy, dashboard route, server action form) before exporting.
+      - name: Prepare static build
+        run: |
+          rm -rf app/api "app/testyourrepo/[owner]"
+          cp static-pages/testyourrepo.tsx app/testyourrepo/page.tsx
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+          PAGES_EXPORT: 1
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./out

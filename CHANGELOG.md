@@ -36,6 +36,7 @@
 - Fixed typos in the component descriptions in `ca-data.ts` and on the test yourself page
 - Removed the default black outline that appeared on diagram components after clicking them
 - Lined up the call-to-action links at the bottom of the home page step cards
+- Fixed the GitHub Pages deploy: the workflow now builds a static export (PAGES_EXPORT=1), and "Test Your Repository" shows how to run it locally on the static site
 
 ### Internal Change
 
