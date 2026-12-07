@@ -12,12 +12,12 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .chip {
   font-family: var(--font-mono);
-  font-size: 0.75rem; /* 18px */
+  font-size: var(--text-small);
   font-weight: 600;
   padding: 4px var(--space-3);
   border-radius: var(--radius-sm);
@@ -25,13 +25,21 @@
 }
 
 .arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--color-text-mute);
   flex-shrink: 0;
 }
 
-.reason {
+.arrowLabel {
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: var(--text-small);
+}
+
+.reason {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
   font-weight: 500;
   color: var(--color-text-mute);
   line-height: var(--leading-normal);

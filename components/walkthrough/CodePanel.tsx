@@ -25,14 +25,14 @@ const LAYER_COLOR_LIGHT: Record<LayerId, string> = {
   'enterprise-business-rules':  'var(--color-layer-yellow-light)',
 }
 
-const NEUTRAL = { color: 'var(--color-text-faint)', light: 'var(--color-surface2)', name: 'Wiring' }
+const NEUTRAL = { color: 'var(--color-text-faint)', text: 'var(--color-text-mute)', light: 'var(--color-surface2)', name: 'Wiring' }
 
 /** Layer colours and name for a file; wiring code (no component) is neutral. */
 function layerStyle(file: CodeFile) {
   const layerId = CA_COMPONENTS.find((c) => c.id === file.component)?.layer
   if (!layerId) return NEUTRAL
   const layer = CA_LAYERS[layerId]
-  return { color: layer.colorHex, light: LAYER_COLOR_LIGHT[layerId], name: layer.name }
+  return { color: layer.colorHex, text: layer.textHex, light: LAYER_COLOR_LIGHT[layerId], name: layer.name }
 }
 
 function fileName(path: string) {
@@ -226,7 +226,7 @@ export default function CodePanel({ files, stepFiles, openPath, onOpen, highligh
               <span className={styles.pathFolder}>{folderOf(openFile.path)}</span>
               <span className={styles.pathFile}>{fileName(openFile.path)}</span>
             </span>
-            <span className={styles.layerTag} style={{ color: layer.color }}>
+            <span className={styles.layerTag} style={{ color: layer.text }}>
               {layer.name}
             </span>
             <button type="button" className="btn btn--ghost btn--sm" onClick={copy}>

@@ -7,8 +7,8 @@ export default function ExerciseBoardSubheader(){
     return (
     <div className={styles['subheader--container']}>
         <div className={styles['subheader--text']}>
-            <p className="text-eyebrow">Exercise   .   Test Yourself</p>
-            <p className="text-h2">Drag every component into its layer.</p>
+            <p className="text-eyebrow">Exercise · Test Yourself</p>
+            <h1 className="text-h2">Drag every component into its layer.</h1>
         </div>
     </div>
 )}

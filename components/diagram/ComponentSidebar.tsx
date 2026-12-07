@@ -36,16 +36,16 @@ export default function ComponentSidebar({ selectedId }: ComponentSidebarProps) 
   const walkthroughStep = findStepForComponent(component.id)
 
   return (
-    <aside className={styles.sidebar} style={{ backgroundColor: layerBg, '--layer-color': layerColor } as React.CSSProperties}>
+    <aside className={styles.sidebar} style={{ backgroundColor: layerBg, '--layer-color': layerColor, '--layer-text': layer.textHex } as React.CSSProperties}>
       <div className={styles.layerBadge}>
         <span className={styles.layerDot} style={{ backgroundColor: layerColor }} />
-        <span className={styles.layerName} style={{ color: layerColor }}>{layer.name}</span>
+        <span className={styles.layerName} style={{ color: layer.textHex }}>{layer.name}</span>
       </div>
 
-      <h1 className={styles.componentName}>{component.name}</h1>
+      <h2 className={styles.componentName}>{component.name}</h2>
 
       <div className={styles.useSection}>
-        <span className={styles.useLabel}>use</span>
+        <h2 className={styles.useLabel}>use</h2>
         <p className={styles.useDescription}>{component.description}</p>
         {walkthroughStep !== -1 && (
           <Link href={`/walkthrough?step=${walkthroughStep + 1}`} className={styles.walkthroughLink}>

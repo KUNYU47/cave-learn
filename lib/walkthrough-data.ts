@@ -26,6 +26,21 @@ import { LOGIN_CODE_FILES } from '@/lib/walkthrough-code/login'
 
 export type ArrowId = `${string}->${string}`
 
+/**
+ * One leg of data moving along a diagram arrow, animated in order.
+ * Arrows point along the dependency, which is not always the way the data
+ * travels: `reverse` sends the data against the arrow (for example from the
+ * View Model back to the View).
+ */
+export interface FlowLeg {
+  arrow: ArrowId
+  reverse?: boolean
+  /** Label on the moving packet: a component id (shown as the example's class name)… */
+  carries?: string
+  /** …or literal text when what moves is not a class. */
+  text?: string
+}
+
 export interface WalkthroughStep {
   id: string
   /** The component this step is about. Its layer colours the sidebar. */
@@ -34,6 +49,8 @@ export interface WalkthroughStep {
   components: string[]
   /** Dependency / implements arrows used in the step (highlighted on the diagram). */
   arrows: ArrowId[]
+  /** How the data moves in this step, leg by leg (animated on the diagram). */
+  flows: FlowLeg[]
 }
 
 export interface WalkthroughStepText {
@@ -97,12 +114,14 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
     focus: 'view',
     components: ['view', 'controller'],
     arrows: ['view->controller'],
+    flows: [{ arrow: 'view->controller', text: 'user input' }],
   },
   {
     id: 'controller',
     focus: 'controller',
     components: ['controller', 'input-data'],
     arrows: ['controller->input-data'],
+    flows: [{ arrow: 'controller->input-data', carries: 'input-data' }],
   },
   {
     id: 'input-boundary',
@@ -113,30 +132,53 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
       'use-case-interactor->input-boundary',
       'use-case-interactor->input-data',
     ],
+    flows: [
+      { arrow: 'controller->input-boundary', carries: 'input-data' },
+      { arrow: 'use-case-interactor->input-boundary', reverse: true, carries: 'input-data' },
+    ],
   },
   {
     id: 'load',
     focus: 'data-access-interface',
     components: DATA_ACCESS_COMPONENTS,
     arrows: DATA_ACCESS_ARROWS,
+    // A round trip: the request goes out to the Database, the Entities come back.
+    flows: [
+      { arrow: 'use-case-interactor->data-access-interface', text: 'get' },
+      { arrow: 'data-access->data-access-interface', reverse: true, text: 'get' },
+      { arrow: 'data-access->database', text: 'read' },
+      { arrow: 'data-access->database', reverse: true, text: 'data' },
+      { arrow: 'data-access->data-access-interface', carries: 'entities' },
+      { arrow: 'use-case-interactor->data-access-interface', reverse: true, carries: 'entities' },
+    ],
   },
   {
     id: 'logic',
     focus: 'entities',
     components: ['use-case-interactor', 'entities'],
     arrows: ['use-case-interactor->entities'],
+    flows: [
+      { arrow: 'use-case-interactor->entities', text: 'apply rules' },
+      { arrow: 'use-case-interactor->entities', reverse: true, text: 'result' },
+    ],
   },
   {
     id: 'save',
     focus: 'data-access',
     components: DATA_ACCESS_COMPONENTS,
     arrows: DATA_ACCESS_ARROWS,
+    flows: [
+      { arrow: 'use-case-interactor->data-access-interface', carries: 'entities' },
+      { arrow: 'data-access->data-access-interface', reverse: true, carries: 'entities' },
+      { arrow: 'data-access->database', text: 'write' },
+    ],
   },
   {
     id: 'output-data',
     focus: 'output-data',
     components: ['use-case-interactor', 'output-data'],
     arrows: ['use-case-interactor->output-data'],
+    flows: [{ arrow: 'use-case-interactor->output-data', carries: 'output-data' }],
   },
   {
     id: 'presenter',
@@ -147,18 +189,24 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
       'presenter->output-boundary',
       'presenter->output-data',
     ],
+    flows: [
+      { arrow: 'use-case-interactor->output-boundary', carries: 'output-data' },
+      { arrow: 'presenter->output-boundary', reverse: true, carries: 'output-data' },
+    ],
   },
   {
     id: 'view-model',
     focus: 'view-model',
     components: ['presenter', 'view-model'],
     arrows: ['presenter->view-model'],
+    flows: [{ arrow: 'presenter->view-model', text: 'new state' }],
   },
   {
     id: 'view-update',
     focus: 'view',
     components: ['view-model', 'view'],
     arrows: ['view->view-model'],
+    flows: [{ arrow: 'view->view-model', reverse: true, text: 'state changed' }],
   },
 ]
 
@@ -433,8 +481,24 @@ export const WALKTHROUGH_EXAMPLES: WalkthroughExample[] = [
   },
 ]
 
-/** How long each step stays on screen while the walkthrough is playing. */
+/** How long each step stays on screen while the walkthrough is playing (at least). */
 export const AUTOPLAY_INTERVAL_MS = 4500
+
+/** How long the data packet takes to travel one leg of a step's flow. */
+export const FLOW_LEG_MS = 900
+/** Pause after the last leg before the flow animation starts again. */
+export const FLOW_REST_MS = 1200
+
+/** Autoplay time for a step: long enough to watch its data flow once. */
+export function stepDurationMs(step: WalkthroughStep): number {
+  return Math.max(AUTOPLAY_INTERVAL_MS, step.flows.length * FLOW_LEG_MS + FLOW_REST_MS)
+}
+
+/** The text on a flow leg's packet, in the words of the given example. */
+export function flowLabel(leg: FlowLeg, example: WalkthroughExample): string {
+  if (leg.carries) return example.classNames[leg.carries] ?? leg.carries
+  return leg.text ?? ''
+}
 
 export const DEFAULT_EXAMPLE_ID: ExampleId = 'ca-cycle'
 

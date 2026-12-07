@@ -1,4 +1,6 @@
 .description-button {
+    /* One line keeps the whole board on screen; the full text is in the
+       tooltip, which also opens on tap/focus for touch and keyboard users. */
     --description-lines: 1;
     --description-line-height: 1.4;
     --description-max-width: calc(100% - 100px);
@@ -8,13 +10,15 @@
     /*min-height: 30px;*/
     width: 100%;
     max-width: var(--description-max-width);
-    max-height: calc(var(--description-lines) * var(--description-line-height) * 0.8rem + 12px);
+    max-height: calc(var(--description-lines) * var(--description-line-height) * var(--text-small) + 12px);
     margin-bottom: 8px;
     border: none;
     background-color: #e6dfd6; /* pearl bush color on Figma */
     padding: 6px 10px;
     text-align: left;
-    font-size: 0.8rem; /* slightly smaller than the 1rem default */
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    color: var(--color-text);
     line-height: var(--description-line-height);
 }
 
@@ -43,7 +47,7 @@
 }
 
 .description-button:hover .description-tooltip,
-.description-button:focus-visible .description-tooltip {
+.description-button:focus .description-tooltip {
     display: block;
 }
 

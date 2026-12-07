@@ -40,6 +40,14 @@
   --color-layer-pink-light:   #FCEDF3;   /* application-business-rules tint */
   --color-layer-yellow-light: #FDF8E8;   /* enterprise-business-rules tint */
 
+  /* Darker layer colours for TEXT (labels, links) on white or on the
+     light tints above. The brand colours are too light for small text
+     (yellow on its tint is 1.6:1); these all pass WCAG AA (4.5:1). */
+  --color-layer-blue-text:   #1A66AD;
+  --color-layer-green-text:  #237A3B;
+  --color-layer-pink-text:   #B8306A;
+  --color-layer-yellow-text: #8A6400;
+
   /* ── Neutral surface tokens — Light theme ──────────────────
      These change in .dark (see below). Always use the var(),
      never the hex directly, so dark mode works automatically.
@@ -55,7 +63,7 @@
      ─────────────────────────────────────────────────────────── */
   --color-text:        #1A1A1F;   /* primary body and headings */
   --color-text-mute:   #686760;   /* secondary copy, labels */
-  --color-text-faint:  #9C978E;   /* placeholder text, empty states */
+  --color-text-faint:  #706B63;   /* placeholder text, empty states (4.5:1 on --color-bg) */
 
   /* ── Status tokens ─────────────────────────────────────────
      Used for inline badges (no violations / 2 violations / etc.)
@@ -78,9 +86,12 @@
   --text-display:  2.5rem;    /* 40px — hero headline (font-display) */
   --text-h1:       1.875rem;  /* 30px */
   --text-h2:       1.25rem;   /* 20px */
-  --text-body:     0.875rem;  /* 14px — default body size */
-  --text-small:    0.75rem;   /* 12px — captions, labels */
-  --text-micro:    0.6875rem; /* 11px — eyebrow / uppercase micro labels */
+  /* Accessibility: always size text in rem so it follows the reader's
+     browser font-size setting. Don't go below --text-micro (12px), and
+     don't size text in px or vw. */
+  --text-body:     1rem;      /* 16px — default body size */
+  --text-small:    0.875rem;  /* 14px — captions, labels */
+  --text-micro:    0.75rem;   /* 12px — eyebrow / uppercase micro labels; the smallest size */
 
   /* Line heights */
   --leading-tight:  1.2;
@@ -176,6 +187,40 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Keyboard users get a visible focus ring everywhere, mouse users don't. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-blue);
+  outline-offset: 2px;
+}
+
+/* "Skip to main content" link: hidden until it gets keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: calc(var(--z-navbar) + 1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-text);
+  color: var(--color-surface);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Respect the "reduce motion" OS setting. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 img, svg {

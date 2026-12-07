@@ -29,9 +29,11 @@ function NodeChip({ id }: { id: string }) {
 
 function Arrow({ type }: { type: 'dependsOn' | 'implements' }) {
   const Icon = type === 'dependsOn' ? PlayArrowIcon : PlayArrowOutlinedIcon
+  // The arrow shape matches the diagram's legend; the words say what it means.
   return (
     <span className={styles.arrow}>
-      <Icon fontSize="small" />
+      <Icon fontSize="small" aria-hidden />
+      <span className={styles.arrowLabel}>{type === 'dependsOn' ? 'depends on' : 'implements'}</span>
     </span>
   )
 }

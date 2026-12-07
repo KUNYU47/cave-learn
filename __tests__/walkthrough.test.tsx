@@ -4,10 +4,10 @@ import { ARROWS } from '@/components/diagram/CADiagram'
 import { matchLines } from '@/components/walkthrough/CodePanel'
 import { CA_COMPONENTS } from '@/lib/ca-data'
 import {
-  AUTOPLAY_INTERVAL_MS,
   WALKTHROUGH_EXAMPLES,
   WALKTHROUGH_STEPS,
   findStepForComponent,
+  stepDurationMs,
 } from '@/lib/walkthrough-data'
 
 // jsdom has no ResizeObserver; CADiagram uses it to scale the canvas.
@@ -36,7 +36,7 @@ const bankTransfer = WALKTHROUGH_EXAMPLES.find((example) => example.id === 'bank
 const login = WALKTHROUGH_EXAMPLES.find((example) => example.id === 'login')!
 
 function stepHeading() {
-  return screen.getByRole('heading', { level: 1, name: (_, element) => element?.tagName === 'H1' && element.closest('aside') !== null })
+  return screen.getByRole('heading', { level: 2, name: (_, element) => element?.tagName === 'H2' && element.closest('aside') !== null })
 }
 
 function isNodeActive(componentName: string) {
@@ -51,6 +51,13 @@ describe('walkthrough data', () => {
       expect(step.components).toContain(step.focus)
       step.components.forEach((id) => expect(componentIds).toContain(id))
       step.arrows.forEach((id) => expect(arrowIds).toContain(id))
+      // Data only moves along arrows the step highlights, and every leg says what moves.
+      expect(step.flows.length).toBeGreaterThan(0)
+      for (const leg of step.flows) {
+        expect(step.arrows).toContain(leg.arrow)
+        expect(leg.carries ?? leg.text).toBeTruthy()
+        if (leg.carries) expect(componentIds).toContain(leg.carries)
+      }
     }
   })
 
@@ -178,17 +185,35 @@ describe('WalkthroughPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Play' }))
     act(() => {
-      jest.advanceTimersByTime(AUTOPLAY_INTERVAL_MS)
+      jest.advanceTimersByTime(stepDurationMs(WALKTHROUGH_STEPS[0]))
     })
     expect(stepHeading()).toHaveTextContent(caCycle.steps.controller.title)
 
-    for (let i = 0; i < WALKTHROUGH_STEPS.length; i += 1) {
+    for (const step of WALKTHROUGH_STEPS.slice(1)) {
       act(() => {
-        jest.advanceTimersByTime(AUTOPLAY_INTERVAL_MS)
+        jest.advanceTimersByTime(stepDurationMs(step))
       })
     }
     expect(stepHeading()).toHaveTextContent(caCycle.steps['view-update'].title)
     expect(screen.getByRole('button', { name: /replay from the start/i })).toBeInTheDocument()
+  })
+
+  it('stays on a step long enough to watch its whole data flow', () => {
+    for (const step of WALKTHROUGH_STEPS) {
+      expect(stepDurationMs(step)).toBeGreaterThanOrEqual(step.flows.length * 900 + 1200)
+    }
+  })
+
+  it('animates the data of the current step along its arrows, labelled in the example\'s words', () => {
+    window.history.replaceState(null, '', '/walkthrough?example=login&step=2')
+    render(<WalkthroughPage />)
+
+    const flow = screen.getByTestId('data-flow')
+    const labels = Array.from(flow.querySelectorAll('[data-label]')).map((leg) => leg.getAttribute('data-label'))
+    expect(labels).toEqual(['LoginInputData'])
+
+    fireEvent.click(screen.getByRole('button', { name: /hide the data animation/i }))
+    expect(screen.queryByTestId('data-flow')).not.toBeInTheDocument()
   })
 
   it('shows no code for the CA cycle, but offers the Log in example', () => {

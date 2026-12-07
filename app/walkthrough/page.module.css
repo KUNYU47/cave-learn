@@ -82,19 +82,52 @@
   padding: var(--space-6) var(--space-6) 0;
 }
 
+.legendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-6);
+  margin-bottom: var(--space-2);
+  flex-shrink: 0;
+}
+
 .legend {
   height: 70px;
   width: auto;
-  margin: 0 auto var(--space-2);
   flex-shrink: 0;
+}
+
+/* Explains the moving packets on the diagram, with an on/off switch. */
+.flowLegend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  color: var(--color-text-mute);
+}
+
+.flowDot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background-color: var(--color-brand-blue);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px rgba(32, 127, 212, 0.25);
 }
 
 .hint {
   margin-top: var(--space-3);
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
   line-height: var(--leading-normal);
+  color: var(--color-text-mute);
+}
+
+/* Only shown when the diagram is too wide for the screen (see below). */
+.scrollHint {
+  display: none;
+  margin-bottom: var(--space-3);
 }
 
 .codeTeaser {
@@ -134,6 +167,12 @@
   }
 }
 
+@media (max-width: 760px) {
+  .scrollHint {
+    display: block;
+  }
+}
+
 @media (max-width: 640px) {
   .leftCol {
     padding-left: var(--space-4);
@@ -146,7 +185,8 @@
   }
 
   .diagramWrap {
-    height: 260px;
+    /* CADiagram keeps a readable scale and scrolls sideways on phones. */
+    height: 480px;
     flex: none;
     padding: var(--space-3) var(--space-3) 0;
   }

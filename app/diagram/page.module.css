@@ -19,6 +19,7 @@
   flex-shrink: 0;
   height: auto;
   overflow: visible;
+  scroll-margin-top: var(--navbar-height);
 }
 
 .sidebarPaper {
@@ -32,6 +33,21 @@
 
 .heading {
   margin-bottom: var(--space-6);
+}
+
+.diagramPaper {
+  border-radius: var(--radius-card) !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 75vh;
+  min-height: 0;
+}
+
+/* Only shown when the diagram is too wide for the screen (see below). */
+.scrollHint {
+  display: none;
+  margin-bottom: var(--space-3);
 }
 
 .diagramWrap {
@@ -68,5 +84,32 @@
 
   .sidebarPaper {
     height: 100%;
+  }
+}
+
+/* Phones: the diagram keeps a readable size and scrolls sideways
+   (CADiagram MIN_READABLE_SCALE), so size the card to it. */
+@media (max-width: 760px) {
+  .leftCol {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .scrollHint {
+    display: block;
+  }
+
+  .diagramPaper {
+    height: auto;
+  }
+
+  .diagramWrap {
+    flex: none;
+    height: 480px;
+    padding: var(--space-3) var(--space-3) 0;
+  }
+
+  .legend {
+    height: 64px;
   }
 }

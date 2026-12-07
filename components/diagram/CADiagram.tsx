@@ -5,6 +5,8 @@ import { CA_COMPONENTS } from '@/lib/ca-data'
 import { asset } from '@/lib/asset'
 import { DiagramNode } from './DiagramNode'
 import ManhattanArrow from './ManhattanArrow'
+import DataFlow from './DataFlow'
+import type { FlowPath, FlowPoint } from './DataFlow'
 
 interface CADiagramProps {
   selectedId: string | null
@@ -18,11 +20,26 @@ interface CADiagramProps {
   activeArrowIds?: ReadonlySet<string>
   /** Optional accessible name for each node, keyed by component id. */
   nodeLabels?: Record<string, string>
+  /**
+   * Optional data-flow animation: packets travel along these arrows one
+   * after another, then loop. `reverse` sends the packet against the arrow.
+   */
+  flows?: { arrowId: string; reverse?: boolean; label: string }[]
+  /** Change this to restart the flow animation (e.g. on every new step). */
+  flowKey?: string
+  /** Seconds per leg and rest between loops for the flow animation. */
+  flowTiming?: { legSeconds: number; restSeconds: number }
 }
 
 // Diagram canvas dimensions — must match the SVG viewBox
 const CANVAS_WIDTH = 894
 const CANVAS_HEIGHT = 553
+/**
+ * Below this scale the node labels (12 canvas px) are too small to read.
+ * When the container is narrower than that, the diagram keeps this scale
+ * and scrolls sideways instead of shrinking further (phones).
+ */
+export const MIN_READABLE_SCALE = 0.8
 
 // Center (x, y) for each node in the 894x553 coordinate space
 const POSITIONS: Record<string, { x: number; y: number }> = {
@@ -80,7 +97,32 @@ export const ARROWS = [
   { id: 'data-access->data-access-interface', start: { x: 600, y: 464 }, path: [{direction: 'up' as const, length: 12 }, { direction: 'right' as const, length: 250 }, { direction: 'up' as const, length: 116 }], type: 'implements' as const, rotation: 270 as const },
 ]
 
-export default function CADiagram({ selectedId, onSelect, activeIds, activeArrowIds, nodeLabels }: CADiagramProps) {
+/** The corner points of an arrow, from its start to its arrowhead. */
+export function arrowPoints({ start, path }: (typeof ARROWS)[number]): FlowPoint[] {
+  const points = [{ ...start }]
+  let { x, y } = start
+  for (const { direction, length } of path) {
+    if (direction === 'left') x -= length
+    else if (direction === 'right') x += length
+    else if (direction === 'up') y -= length
+    else y += length
+    points.push({ x, y })
+  }
+  return points
+}
+
+const DEFAULT_FLOW_TIMING = { legSeconds: 0.9, restSeconds: 1.2 }
+
+export default function CADiagram({
+  selectedId,
+  onSelect,
+  activeIds,
+  activeArrowIds,
+  nodeLabels,
+  flows,
+  flowKey,
+  flowTiming = DEFAULT_FLOW_TIMING,
+}: CADiagramProps) {
   const isGuided = activeIds !== undefined || activeArrowIds !== undefined
   const containerRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
@@ -93,7 +135,9 @@ export default function CADiagram({ selectedId, onSelect, activeIds, activeArrow
       const availableWidth = container.clientWidth
       const availableHeight = container.clientHeight
       if (availableWidth > 0 && availableHeight > 0) {
-        setScale(Math.min(availableWidth / CANVAS_WIDTH, availableHeight / CANVAS_HEIGHT))
+        const fit = Math.min(availableWidth / CANVAS_WIDTH, availableHeight / CANVAS_HEIGHT)
+        const isNarrow = availableWidth < CANVAS_WIDTH * MIN_READABLE_SCALE
+        setScale(isNarrow ? Math.max(fit, MIN_READABLE_SCALE) : fit)
       }
     }
 
@@ -103,12 +147,21 @@ export default function CADiagram({ selectedId, onSelect, activeIds, activeArrow
     return () => resizeObserver.disconnect()
   }, [])
 
+  const flowPaths: FlowPath[] = (flows ?? []).flatMap(({ arrowId, reverse, label }) => {
+    const arrow = ARROWS.find((candidate) => candidate.id === arrowId)
+    if (!arrow) return []
+    const points = arrowPoints(arrow)
+    return [{ points: reverse ? points.reverse() : points, label }]
+  })
+
   return (
     <div
       ref={containerRef}
-      style={{ width: '100%', height: '100%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      // overflow: auto + margin: auto centres the canvas when it fits and
+      // lets it scroll (without clipping its left edge) when it doesn't.
+      style={{ width: '100%', height: '100%', overflow: 'auto', display: 'flex' }}
     >
-      <div style={{ width: CANVAS_WIDTH * scale, height: CANVAS_HEIGHT * scale, flexShrink: 0, overflow: 'hidden' }}>
+      <div style={{ width: CANVAS_WIDTH * scale, height: CANVAS_HEIGHT * scale, flexShrink: 0, overflow: 'hidden', margin: 'auto' }}>
         <div style={{ position: 'relative', width: CANVAS_WIDTH, height: CANVAS_HEIGHT, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
           <img
             src={asset('/diagrambackground.svg')}
@@ -159,6 +212,15 @@ export default function CADiagram({ selectedId, onSelect, activeIds, activeArrow
               </div>
             )
           })}
+
+          <DataFlow
+            key={flowKey}
+            legs={flowPaths}
+            width={CANVAS_WIDTH}
+            height={CANVAS_HEIGHT}
+            legSeconds={flowTiming.legSeconds}
+            restSeconds={flowTiming.restSeconds}
+          />
         </div>
       </div>
     </div>

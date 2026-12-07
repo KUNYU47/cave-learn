@@ -15,10 +15,10 @@ const activityTypeBackground: Record<ActivityType, string> = {
 }
 
 const activityTypeColor: Record<ActivityType, string> = {
-    [ActivityType.DRAG_AND_DROP]: "var(--color-brand-blue)",
-    [ActivityType.MATCHING]: "var(--color-brand-pink)",
-    [ActivityType.QUIZ]: "var(--color-brand-green)",
-    [ActivityType.MULTIPLE_CHOICE]: "var(--badge-text-yellow)"
+    [ActivityType.DRAG_AND_DROP]: "var(--color-layer-blue-text)",
+    [ActivityType.MATCHING]: "var(--color-layer-pink-text)",
+    [ActivityType.QUIZ]: "var(--color-layer-green-text)",
+    [ActivityType.MULTIPLE_CHOICE]: "var(--color-layer-yellow-text)"
 }
 
 export const TypeBadge = ({ type }: { type: string }) => {

@@ -19,7 +19,7 @@ export default function TestYourselfPage() {
     </div>
     <section className={`content-area ${styles.cardList}`}>
       <ActivityCard exercise="Fill in the diagram"/>
-      <ActivityCard exercise=""/>
+      <ActivityCard exercise="Match the descriptions"/>
       <ActivityCard exercise=""/>
     </section>
   </main>

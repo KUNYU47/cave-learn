@@ -16,20 +16,20 @@ const VARIANTS = {
   learn: {
     badge: 'LEARN',
     badgeBg: '#EBF4FC',
-    badgeColor: '#207FD4',
-    ctaColor: 'var(--color-brand-blue)',
+    badgeColor: 'var(--color-layer-blue-text)',
+    ctaColor: 'var(--color-layer-blue-text)',
   },
   walkthrough: {
     badge: 'WALKTHROUGH',
     badgeBg: '#ECF7F0',
-    badgeColor: '#2E8A47',
-    ctaColor: '#2E8A47',
+    badgeColor: 'var(--color-layer-green-text)',
+    ctaColor: 'var(--color-layer-green-text)',
   },
   test: {
     badge: 'TEST',
     badgeBg: '#FCEDF3',
-    badgeColor: '#E2477C',
-    ctaColor: 'var(--color-brand-pink)',
+    badgeColor: 'var(--color-layer-pink-text)',
+    ctaColor: 'var(--color-layer-pink-text)',
   },
 }
 

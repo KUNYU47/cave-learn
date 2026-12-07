@@ -56,18 +56,25 @@ export default function WalkthroughSidebar({ example, stepIndex, onStepSelect, o
   return (
     <aside
       className={styles.sidebar}
-      style={{ backgroundColor: LAYER_COLOR_LIGHT[layer.id], '--layer-color': layer.colorHex } as React.CSSProperties}
+      style={
+        {
+          backgroundColor: LAYER_COLOR_LIGHT[layer.id],
+          '--layer-color': layer.colorHex,
+          // Text on the layer colour: dark on yellow, white on the others.
+          '--on-layer-color': layer.id === 'enterprise-business-rules' ? '#1A1A1F' : '#fff',
+        } as React.CSSProperties
+      }
     >
       <div className={styles.layerBadge}>
         <span className={styles.layerDot} style={{ backgroundColor: layer.colorHex }} />
-        <span className={styles.layerName} style={{ color: layer.colorHex }}>
+        <span className={styles.layerName} style={{ color: layer.textHex }}>
           Step {stepIndex + 1} of {WALKTHROUGH_STEPS.length} · {layer.name}
         </span>
       </div>
 
       {/* aria-live so screen readers announce the new step */}
       <div aria-live="polite">
-        <h1 className={styles.stepTitle}>{text.title}</h1>
+        <h2 className={styles.stepTitle}>{text.title}</h2>
 
         <div className={styles.useSection}>
           <span className={styles.useLabel}>what happens</span>

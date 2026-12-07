@@ -21,6 +21,7 @@
   gap: var(--space-2);
   width: 180px;
   min-width: 180px;
+  min-height: 44px;
   text-decoration: none;
 }
 
@@ -32,7 +33,7 @@
 
 .logoText {
   flex-shrink: 0;
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.02em;
@@ -42,7 +43,7 @@
 .learnBadge {
   flex-shrink: 0;
   border-radius: 4px;
-  font-size: 10px;
+  font-size: var(--text-micro);
   letter-spacing: 0.06em;
 }
 
@@ -61,12 +62,16 @@
   height: 44px;
   padding: 0 var(--space-5);
   border-radius: var(--radius-pill);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1;
   color: var(--color-text-mute);
   text-decoration: none;
   white-space: nowrap;
+}
+
+.link:hover {
+  color: var(--color-text);
 }
 
 .linkActive {
@@ -81,8 +86,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   margin-left: auto;
   padding: 0;
   border: none;
@@ -134,7 +139,9 @@
   display: none;
 }
 
-@media (max-width: 768px) {
+/* Switch to the menu when the five links stop fitting. In em, so it
+   switches sooner when the reader has set a larger default font size. */
+@media (max-width: 60em) {
   .logo {
     width: auto;
     min-width: 0;

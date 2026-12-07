@@ -32,7 +32,7 @@
 
 .layerName {
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: 700;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
@@ -63,10 +63,12 @@
 }
 
 .useDescription {
-  font-family: var(--font-display);
-  font-size: 1.275rem;
-  font-weight: 700;
-  line-height: var(--leading-tight);
+  /* A full paragraph: regular sans at a comfortable line height reads
+     much more easily than bold display type. */
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: var(--leading-normal);
   color: var(--color-text);
 }
 
@@ -78,11 +80,13 @@
   font-family: var(--font-sans);
   font-size: var(--text-body);
   font-weight: 600;
-  color: var(--layer-color);
+  color: var(--layer-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .walkthroughLink:hover {
-  opacity: 0.75;
+  text-decoration-thickness: 2px;
 }
 
 .dependencyList {

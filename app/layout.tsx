@@ -9,6 +9,7 @@
 //   2. Apply global styles (globals.css).
 //   3. Render the shared <Navbar /> above every page.
 //   4. Set site-wide <meta> title and description.
+//   5. Render a "Skip to main content" link for keyboard users.
 //
 // You should NOT need to edit this file unless adding a new
 // Google Font or changing the site title/description.
@@ -49,9 +50,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${bricolage.variable} ${jakarta.variable} ${jetbrains.variable}`}>
       <body>
+        <a href="#main-content" className="skip-link">Skip to main content</a>
         <AppErrorBoundary>
           <Navbar />
-          {children}
+          <div id="main-content" tabIndex={-1}>
+            {children}
+          </div>
         </AppErrorBoundary>
       </body>
     </html>

@@ -13,7 +13,6 @@ const NAV_ITEMS = [
   { href: '/diagram', label: 'Diagram', matchDiagram: true as const },
   { href: '/walkthrough', label: 'Walkthrough' },
   { href: '/testyourself', label: 'Test Yourself' },
-  { href: '/testyourrepo', label: 'Test Your Repository' },
 ] as const
 
 function isNavItemActive(
@@ -105,6 +104,7 @@ export default function Navbar() {
         key={href}
         href={href}
         className={`${styles.link} ${isActive ? styles.linkActive : ''}`}
+        aria-current={isActive ? 'page' : undefined}
         onClick={() => setMenuOpen(false)}
       >
         {label}

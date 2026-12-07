@@ -14,9 +14,11 @@
     background-color: white;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    overflow-y: auto;
+    /* "safe" centring: when the fixed-size board is wider than the space,
+       it starts at the left edge and scrolls instead of being cut off. */
+    justify-content: safe center;
+    align-items: safe center;
+    overflow: auto;
 }
 
 .diagram-container {
@@ -75,4 +77,4 @@
     background-position: center;
     background-repeat: no-repeat;
     flex-shrink: 0;
-}
+}

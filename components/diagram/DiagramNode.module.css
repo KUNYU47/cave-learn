@@ -66,4 +66,8 @@
 .nodeLabel {
   fill: var(--node-text);
   font-weight: 700;
+  /* Canvas units, not rem: the whole diagram is scaled to fit, and the
+     label must fit inside the fixed-size node. CADiagram keeps the scale
+     high enough on small screens for this to stay readable. */
+  font-size: 12px;
 }

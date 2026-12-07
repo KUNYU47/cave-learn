@@ -4,7 +4,8 @@ import styles from './ActivityCard.module.css'
 import { TypeBadge } from "./TypeBadge";
 
 enum Exercise {
-    FILL_IN_THE_DIAGRAM = "FILL IN THE DIAGRAM"
+    FILL_IN_THE_DIAGRAM = "FILL IN THE DIAGRAM",
+    MATCH_THE_DESCRIPTIONS = "MATCH THE DESCRIPTIONS"
 }
 
 const designs = {
@@ -14,12 +15,23 @@ const designs = {
         content: "Test your knowledge of the diagram by recreating the diagram and checking your work.",
         link: "/exercise",
         graphic: "/drag_and_drop_icon.svg"
+    },
+    [Exercise.MATCH_THE_DESCRIPTIONS]: {
+        type: "MATCHING",
+        title: "Match the descriptions",
+        content: "Draw a wire from each component to the sentence that describes what it does.",
+        link: "/matching-exercise",
+        graphic: "/matching_icon.svg"
     }
 }
 
 export const ActivityCard = ({ exercise }: { exercise: string }) => {
     if (exercise === "") {
-        return (<article className={`${styles.activityCard} ${styles.placeholderCard}`} />)
+        return (
+            <article className={`${styles.activityCard} ${styles.placeholderCard}`}>
+                <p className="text-body">More activities are on the way.</p>
+            </article>
+        )
     }
     if (!Object.values(Exercise).includes(exercise.toUpperCase() as Exercise)) {
         throw new Error(`No such exercise: "${exercise}"`);
@@ -37,7 +49,7 @@ export const ActivityCard = ({ exercise }: { exercise: string }) => {
                 <p className="text-body">{content.content}</p>
             </div>
             <div className={`${styles.cardFrame} ${styles.cardImage}`}>
-                <img src={asset(content.graphic)} alt={`${content.type} icon`} />
+                <img src={asset(content.graphic)} alt="" />
             </div>
         </article>
         </Link>

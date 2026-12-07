@@ -110,7 +110,7 @@
   padding: 0 var(--space-5);
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in srgb, var(--color-brand-pink) 42%, var(--color-border) 58%);
-  color: var(--color-brand-pink);
+  color: var(--color-layer-pink-text);
   font-weight: 700;
   transition: transform 140ms ease, background-color 140ms ease;
 }
@@ -138,4 +138,4 @@
   .actions > * {
     width: 100%;
   }
-}
+}

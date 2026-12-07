@@ -18,6 +18,8 @@ export interface CALayer {
   name: string
   /** CSS custom property value — use as background-color in inline styles or module CSS */
   colorHex: string
+  /** Darker version of the layer colour for text (labels, links); passes WCAG AA on white and on the layer tint */
+  textHex: string
   /** Human-readable description shown in tooltips or the sidebar */
   description: string
 }
@@ -40,6 +42,7 @@ export const CA_LAYERS: Record<LayerId, CALayer> = {
     id: 'interface-adapters',
     name: 'Interface Adapters',
     colorHex: '#3FAE5C', // brand-green
+    textHex: '#237A3B', // --color-layer-green-text
     description:
       'Converts data between the format convenient for use cases and the format convenient for external agencies like databases or the web.',
   },
@@ -47,6 +50,7 @@ export const CA_LAYERS: Record<LayerId, CALayer> = {
     id: 'application-business-rules',
     name: 'Application Business Rules',
     colorHex: '#E2477C', // brand-pink
+    textHex: '#B8306A', // --color-layer-pink-text
     description:
       'Contains the use cases of the application. Orchestrates the flow of data to and from the entities.',
   },
@@ -54,6 +58,7 @@ export const CA_LAYERS: Record<LayerId, CALayer> = {
     id: 'enterprise-business-rules',
     name: 'Enterprise Business Rules',
     colorHex: '#F5C242', // brand-yellow
+    textHex: '#8A6400', // --color-layer-yellow-text
     description:
       'The innermost layer. Entities encapsulate the most general and high-level business rules of the enterprise.',
   },
@@ -61,6 +66,7 @@ export const CA_LAYERS: Record<LayerId, CALayer> = {
     id: 'frameworks-drivers',
     name: 'Frameworks & Drivers',
     colorHex: '#207FD4', // brand-blue
+    textHex: '#1A66AD', // --color-layer-blue-text
     description:
       'The outermost layer. Contains frameworks, tools, databases, and UI. Nothing in this layer should be known by inner layers.',
   },

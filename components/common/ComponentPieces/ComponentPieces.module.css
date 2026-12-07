@@ -7,16 +7,18 @@
 }
 
 .button--in-droppable {
-    margin-top: -8px;
+    margin-top: -12px;
 }
 
 .button--sublabel {
-    width: 35px;
-    height: 8px;
-    text-align: left;
+    width: fit-content;
+    min-width: 35px;
+    height: 12px;
+    padding: 0 3px;
     background: none;
     text-align: center;
-    font-size: 8px;
+    font-size: 0.625rem; /* was 8px; the tag must fit the gap between chips */
+    line-height: 11px;
     pointer-events: none;
     text-align: center;
     border-top: 1px solid black;
@@ -27,7 +29,7 @@
 }
 
 .button--no-sublabel {
-    height: 8px;
+    height: 12px;
     background: none;
 }
 
@@ -39,7 +41,8 @@
     justify-content: center;
     margin-bottom: 8px;
     border: none;
-    font-size: clamp(.25rem, .75vw, .7rem);
+    /* Never smaller than 12px (was down to 4px on small screens). */
+    font-size: clamp(0.75rem, 0.45rem + 0.4vw, 0.875rem);
     pointer-events: none;
     display: flex;
 }
@@ -59,4 +62,4 @@
 
 .button--incorrect {
     border: 2px solid red;
-}
+}

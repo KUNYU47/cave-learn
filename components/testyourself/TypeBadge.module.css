@@ -5,11 +5,11 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    --background-blue: #DDECF8;
-    --background-pink: #E2477C59;
-    --background-green: #3FAE5C59;
-    --background-yellow: #F5C24273;
-    --badge-text-yellow: #C99A14;
+    /* Light layer tints + the darker layer text colours: readable (WCAG AA). */
+    --background-blue: var(--color-layer-blue-light);
+    --background-pink: var(--color-layer-pink-light);
+    --background-green: var(--color-layer-green-light);
+    --background-yellow: var(--color-layer-yellow-light);
 }
 
 .typeBadge p {

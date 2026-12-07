@@ -34,7 +34,7 @@
 }
 
 .results-text {
-  color: var(--color-brand-green);
+  color: var(--color-layer-green-text);
   text-align: left;
   line-height: 1;
 }
@@ -58,7 +58,7 @@
 .score-description--container {
   position: absolute;
   inset: 0;
-  font-size: 2.5vw;
+  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
   text-align: center;
   display: flex;
   align-items: center;
@@ -77,8 +77,8 @@
 }
 
 .score-description-good {
-  font-size: 1vw;
-  color: var(--color-brand-green);
+  font-size: clamp(0.875rem, 1vw, 1rem);
+  color: var(--color-layer-green-text);
 }
 
 .results-panel--incorrect-items-title {
@@ -101,7 +101,7 @@
 }
 
 .incorrect-items--header {
-  font-size: 0.9rem;
+  font-size: var(--text-body);
 }
 
 .retry-button--container {

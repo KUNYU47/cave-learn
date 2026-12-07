@@ -16,7 +16,11 @@
 }
 
 .placeholderCard {
-  background-color: #E6DFD5;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  border-style: dashed;
+  background-color: transparent;
 }
 
 .filledCard {

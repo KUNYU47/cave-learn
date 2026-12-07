@@ -24,7 +24,7 @@
 
 .layerName {
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: 700;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
@@ -164,8 +164,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -184,11 +184,11 @@
 .current .stepNumber {
   background-color: var(--layer-color);
   border-color: var(--layer-color);
-  color: #fff;
+  color: var(--on-layer-color);
 }
 
 .done .stepNumber {
-  color: var(--color-brand-green);
+  color: var(--color-layer-green-text);
   border-color: var(--color-brand-green);
 }
 

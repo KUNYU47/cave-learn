@@ -13,6 +13,8 @@
 //   - Clicking a component jumps to the first step about it.
 //   - The example and step are kept in the URL (?example=…&step=…) so a
 //     specific step can be shared, e.g. in a tutorial.
+//   - Blue packets move along the arrows to show how the data travels in
+//     the step (can be turned off; off anyway with "reduce motion").
 //   - Examples with code ("Log in") show a code panel under the diagram:
 //     the project's files, and the lines that run in the current step.
 // ─────────────────────────────────────────────────────────────
@@ -27,12 +29,15 @@ import WalkthroughControls from '@/components/walkthrough/WalkthroughControls'
 import WalkthroughSidebar from '@/components/walkthrough/WalkthroughSidebar'
 import { asset } from '@/lib/asset'
 import {
-  AUTOPLAY_INTERVAL_MS,
   DEFAULT_EXAMPLE_ID,
+  FLOW_LEG_MS,
+  FLOW_REST_MS,
   WALKTHROUGH_EXAMPLES,
   WALKTHROUGH_STEPS,
   findStepForComponent,
+  flowLabel,
   getExample,
+  stepDurationMs,
 } from '@/lib/walkthrough-data'
 import type { CodeFile, ExampleId } from '@/lib/walkthrough-data'
 import styles from './page.module.css'
@@ -47,6 +52,7 @@ export default function WalkthroughPage() {
   const [exampleId, setExampleId] = useState<ExampleId>(DEFAULT_EXAMPLE_ID)
   const [stepIndex, setStepIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
+  const [showFlow, setShowFlow] = useState(true)
   /** File open in the code panel; null means the step's main file. */
   const [openPath, setOpenPath] = useState<string | null>(null)
 
@@ -54,6 +60,10 @@ export default function WalkthroughPage() {
   const step = WALKTHROUGH_STEPS[stepIndex]
   const activeIds = useMemo(() => new Set(step.components), [step])
   const activeArrowIds = useMemo(() => new Set<string>(step.arrows), [step])
+  const flows = useMemo(
+    () => step.flows.map((leg) => ({ arrowId: leg.arrow, reverse: leg.reverse, label: flowLabel(leg, example) })),
+    [step, example],
+  )
   const codeExample = WALKTHROUGH_EXAMPLES.find((candidate) => candidate.codeFiles)
 
   // Files used in this step, main (focus) file first.
@@ -111,7 +121,11 @@ export default function WalkthroughPage() {
       setIsPlaying(false)
       return
     }
-    const timer = window.setTimeout(() => setStepIndex((index) => clampStep(index + 1)), AUTOPLAY_INTERVAL_MS)
+    // Each step stays up long enough to watch its data flow once.
+    const timer = window.setTimeout(
+      () => setStepIndex((index) => clampStep(index + 1)),
+      stepDurationMs(WALKTHROUGH_STEPS[stepIndex]),
+    )
     return () => window.clearTimeout(timer)
   }, [isPlaying, stepIndex])
 
@@ -172,6 +186,7 @@ export default function WalkthroughPage() {
           <p className={`text-body ${styles.summary}`}>{example.summary}</p>
         </div>
 
+        <p className={`text-body ${styles.scrollHint}`}>Swipe sideways to see the whole diagram.</p>
         <Paper elevation={4} className={styles.diagramPaper}>
           <div className={styles.diagramWrap}>
             <CADiagram
@@ -182,9 +197,26 @@ export default function WalkthroughPage() {
               nodeLabels={Object.fromEntries(
                 Object.entries(example.classNames).map(([id, name]) => [id, `${name}: jump to its step`]),
               )}
+              flows={showFlow ? flows : undefined}
+              flowKey={`${exampleId}-${step.id}`}
+              flowTiming={{ legSeconds: FLOW_LEG_MS / 1000, restSeconds: FLOW_REST_MS / 1000 }}
             />
           </div>
-          <img src={asset('/Legend.svg')} alt="Diagram legend" className={styles.legend} />
+          <div className={styles.legendRow}>
+            <img src={asset('/Legend.svg')} alt="Diagram legend" className={styles.legend} />
+            <div className={styles.flowLegend}>
+              <span className={styles.flowDot} aria-hidden />
+              <span>Data moving in this step</span>
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                aria-label={showFlow ? 'Hide the data animation' : 'Show the data animation'}
+                onClick={() => setShowFlow((on) => !on)}
+              >
+                {showFlow ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
           <WalkthroughControls
             stepIndex={stepIndex}
             stepCount={WALKTHROUGH_STEPS.length}
@@ -195,10 +227,11 @@ export default function WalkthroughPage() {
             onStepSelect={goTo}
           />
         </Paper>
-        <p className={`text-eyebrow ${styles.hint}`}>
+        <p className={styles.hint}>
           Tip: use ← and → to move between steps, or click a component to jump to it.
           Blue arrows are the dependencies used in the step; they point from the code that
-          depends to the code it depends on, not always the way the data travels.
+          depends to the code it depends on. The moving dots show which way the data
+          actually travels, which is sometimes against the arrow.
         </p>
 
         {example.codeFiles ? (
